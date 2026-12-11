@@ -18,7 +18,9 @@
 
 <br>
 
-<img src="docs/kodama-demo.png" alt="KodamaAlpha in Claude Code" width="720" />
+<img src="docs/media/kodama-demo.gif" alt="Hatching a companion, searching for a legendary dragon in the picker, and saving it" width="760" />
+
+<sub>Real recording: <code>bun run install-buddy</code> hatches a companion, <code>bun run pick</code> searches and saves a legendary dragon, <code>bun run show</code> prints it.</sub>
 
 </div>
 
@@ -74,6 +76,10 @@ Kodama uses Claude Code's extension points — no binary patching, survives ever
 - **Hooks** — detect commits, tests, errors, and builds in real time and award XP
 - **Status Line** — animated ASCII art with level, mood, and streak display
 - **Composite Multiplexer** — chains with other status-line tools (like RuFlo) without conflicts
+
+<div align="center">
+<img src="docs/kodama-demo.png" alt="KodamaAlpha speech bubble and XP in the Claude Code status line" width="720" />
+</div>
 
 ```
 Hooks → events.ndjson → Progression Engine → status.json → Status Line
@@ -139,15 +145,15 @@ duck, goose, blob, cat, dragon, octopus, owl, penguin, turtle, snail, ghost, axo
 
 Each species has unique reactions, 5 rarities (common → legendary), 7 evolution stages, and a 1% shiny chance in 3 colors — cyan, red, and yellow. Shiny Kodama earn 1 extra XP per event.
 
-## Cosmetics (46 items, all earned)
+## Cosmetics (43 items)
 
-**Nothing is purchased — everything is earned from achievements or leveling up.**
+**Nothing is purchased.** Each companion rolls a starting hat and eye at hatch; everything else is earned from achievements or level-ups.
 
-- **15 Hats**: crown, wizard, viking, samurai, pirate, astronaut, glitch...
-- **12 Eyes**: diamond, star, infinity, crystal, cursed...
-- **8 Accessories**: wrench, shield, sword, wand, compass...
-- **6 Auras**: flame, sparkle, frost, electric, shadow, rainbow
-- **5 Aquarium Themes**: ocean, space, forest, dungeon, void
+- **14 Hats**: crown, tophat, wizard, viking, samurai, pirate, astronaut, glitch, detective, chef, halo...
+- **12 Eyes**: six rolled at hatch, plus diamond, target, star, infinity and more earned
+- **8 Accessories**: wrench, shield, sword, wand, compass, book, flag, lantern
+- **5 Auras**: flame, frost, electric, shadow, rainbow
+- **4 Aquarium Themes**: space, forest, dungeon, void
 
 ## Achievements (75)
 
@@ -192,6 +198,10 @@ Useful CLI entry points (see `package.json` `scripts`): `install-buddy`, `uninst
 - [Bun](https://bun.sh) runtime
 - `jq` (auto-installed if missing)
 - Linux or macOS
+
+## Credits
+
+KodamaAlpha is built on [claude-buddy](https://github.com/1270011/claude-buddy) (MIT); the original license notice is kept in [LICENSE](LICENSE).
 
 ## License
 
