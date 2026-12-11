@@ -106,7 +106,7 @@ KodamaAlpha works alongside [RuFlo](https://github.com/ruvnet/claude-flow), the 
 
 ### XP
 
-You earn XP passively by coding. Every commit, test pass, bug fix, build success, and clean-code streak awards XP (capped at 20 per event). Seasonal multipliers boost XP on special dates.
+You earn XP passively by coding. Every commit, test pass, bug fix, build success, and clean-code streak awards XP (capped at 20 per event); each unlocked achievement pays a flat 50. Seasonal multipliers boost XP on special dates.
 
 ### Levels (1–100)
 

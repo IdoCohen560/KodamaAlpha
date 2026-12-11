@@ -112,6 +112,7 @@ export const XP_AMOUNTS: Record<string, number> = {
   "achievement-rare": 50,
   "achievement-epic": 50,
   "achievement-legendary": 50,
+  "achievement-secret": 50,
   "daily-challenge": 15,
 };
 
@@ -223,7 +224,8 @@ export function awardXP(
   const moodMult = moodResult.mood === "celebrating" ? 1.1 : 1;
 
   let userXP = Math.floor(baseXP * seasonalMult * prestigeMult * moodMult);
-  userXP = Math.min(userXP, MAX_XP_PER_EVENT);
+  // Achievements are one-time, so they pay their flat amount instead of the anti-farming per-event cap.
+  userXP = Math.min(userXP, reason.startsWith("achievement-") ? baseXP : MAX_XP_PER_EVENT);
 
   // Pet gets less XP than user:
   // - Normal pets: userXP - 3 (minimum 0)

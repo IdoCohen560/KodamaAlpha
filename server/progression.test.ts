@@ -89,9 +89,16 @@ describe("evolutionFromLevel", () => {
 });
 
 describe("XP_AMOUNTS", () => {
-  test("all amounts are <= MAX_XP_PER_EVENT", () => {
+  test("repeatable amounts are <= MAX_XP_PER_EVENT", () => {
     for (const [reason, amount] of Object.entries(XP_AMOUNTS)) {
+      if (reason.startsWith("achievement-")) continue;
       expect(amount).toBeLessThanOrEqual(MAX_XP_PER_EVENT);
+    }
+  });
+
+  test("achievements pay the flat 50 XP the toast promises", () => {
+    for (const tier of ["common", "uncommon", "rare", "epic", "legendary", "secret"]) {
+      expect(XP_AMOUNTS[`achievement-${tier}`]).toBe(50);
     }
   });
 
