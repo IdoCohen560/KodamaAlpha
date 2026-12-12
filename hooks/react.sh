@@ -25,18 +25,21 @@ if [ -f "$CONFIG_FILE" ]; then
   [[ "$_cd" =~ ^[0-9]+$ ]] && COOLDOWN=$_cd
 fi
 
-# Cooldown: configurable
+# Cooldown throttles reactions only; XP is still awarded inside the window.
+IN_COOLDOWN=false
 if [ -f "$COOLDOWN_FILE" ]; then
     LAST=$(cat "$COOLDOWN_FILE" 2>/dev/null)
     NOW=$(date +%s)
     DIFF=$(( NOW - ${LAST:-0} ))
-    [ "$DIFF" -lt "$COOLDOWN" ] && exit 0
+    [ "$DIFF" -lt "$COOLDOWN" ] && IN_COOLDOWN=true
 fi
 
 # Extract tool response (PostToolUse schema field is .tool_response — not
 # .tool_result, which is the Anthropic SDK's content-block type name and is
 # never a key on the hook input payload).
-RESULT=$(echo "$INPUT" | jq -r '.tool_response // ""' 2>/dev/null)
+# For Bash it is an object {stdout, stderr, ...}; join the streams so the
+# line-anchored patterns below see raw output, not a JSON blob.
+RESULT=$(echo "$INPUT" | jq -r '.tool_response // "" | if type == "object" then [.stdout, .stderr] | map(select(. != null and . != "")) | join("\n") else tostring end' 2>/dev/null)
 [ -z "$RESULT" ] && exit 0
 
 MUTED=$(jq -r '.muted // false' "$STATUS_FILE" 2>/dev/null)
@@ -211,8 +214,8 @@ if [ -n "$REASON" ]; then
 fi
 
 # Detect commit (not caught by the reaction system)
-if [ -z "$REASON" ] && echo "$RESULT" | grep -qiE '^\[.*\] [0-9a-f]+|create mode|^Committed|^On branch.*nothing to commit'; then
-    if echo "$RESULT" | grep -qiE '^\[.*\] [0-9a-f]+|create mode|^Committed'; then
+if [ -z "$REASON" ] && echo "$RESULT" | grep -qiE '^\[[^]]* [0-9a-f]{7,}\] |create mode|^Committed|^On branch.*nothing to commit'; then
+    if echo "$RESULT" | grep -qiE '^\[[^]]* [0-9a-f]{7,}\] |create mode|^Committed'; then
         XP_REASON="commit"
     fi
 fi
@@ -290,7 +293,7 @@ else
 fi
 
 # Write reaction if detected
-if [ -n "$REASON" ] && [ -n "$REACTION" ]; then
+if [ -n "$REASON" ] && [ -n "$REACTION" ] && [ "$IN_COOLDOWN" = false ]; then
     mkdir -p "$STATE_DIR"
     date +%s > "$COOLDOWN_FILE"
 

@@ -13,6 +13,7 @@ import { homedir } from "os";
 import { generateBones, renderBuddy, renderFace, RARITY_STARS, createCompanion } from "../server/engine.ts";
 import { loadCompanion, saveCompanion, resolveUserId, writeStatusState } from "../server/state.ts";
 import { generateFallbackName } from "../server/reactions.ts";
+import { isOurCommand } from "./owned.ts";
 
 const CYAN = "\x1b[36m";
 const GREEN = "\x1b[32m";
@@ -188,7 +189,7 @@ function installPopupHooks(settings: Record<string, any>) {
   // SessionStart: open popup
   if (!settings.hooks.SessionStart) settings.hooks.SessionStart = [];
   settings.hooks.SessionStart = settings.hooks.SessionStart.filter(
-    (h: any) => !h.hooks?.some((hh: any) => hh.command?.includes("claude-buddy")),
+    (h: any) => !h.hooks?.some((hh: any) => isOurCommand(hh.command)),
   );
   settings.hooks.SessionStart.push({
     hooks: [{ type: "command", command: `${popupManager} start` }],
@@ -197,7 +198,7 @@ function installPopupHooks(settings: Record<string, any>) {
   // SessionEnd: close popup
   if (!settings.hooks.SessionEnd) settings.hooks.SessionEnd = [];
   settings.hooks.SessionEnd = settings.hooks.SessionEnd.filter(
-    (h: any) => !h.hooks?.some((hh: any) => hh.command?.includes("claude-buddy")),
+    (h: any) => !h.hooks?.some((hh: any) => isOurCommand(hh.command)),
   );
   settings.hooks.SessionEnd.push({
     hooks: [{ type: "command", command: `${popupManager} stop` }],
@@ -219,7 +220,7 @@ function installHooks(settings: Record<string, any>) {
   // PostToolUse: detect errors/test failures/successes in Bash output
   if (!settings.hooks.PostToolUse) settings.hooks.PostToolUse = [];
   settings.hooks.PostToolUse = settings.hooks.PostToolUse.filter(
-    (h: any) => !h.hooks?.some((hh: any) => hh.command?.includes("claude-buddy")),
+    (h: any) => !h.hooks?.some((hh: any) => isOurCommand(hh.command)),
   );
   settings.hooks.PostToolUse.push({
     matcher: "Bash",
@@ -229,7 +230,7 @@ function installHooks(settings: Record<string, any>) {
   // Stop: extract <!-- buddy: --> comment from Claude's response
   if (!settings.hooks.Stop) settings.hooks.Stop = [];
   settings.hooks.Stop = settings.hooks.Stop.filter(
-    (h: any) => !h.hooks?.some((hh: any) => hh.command?.includes("claude-buddy")),
+    (h: any) => !h.hooks?.some((hh: any) => isOurCommand(hh.command)),
   );
   settings.hooks.Stop.push({
     hooks: [{ type: "command", command: commentHook }],
@@ -238,7 +239,7 @@ function installHooks(settings: Record<string, any>) {
   // UserPromptSubmit: detect buddy's name in user message → instant status line reaction
   if (!settings.hooks.UserPromptSubmit) settings.hooks.UserPromptSubmit = [];
   settings.hooks.UserPromptSubmit = settings.hooks.UserPromptSubmit.filter(
-    (h: any) => !h.hooks?.some((hh: any) => hh.command?.includes("claude-buddy")),
+    (h: any) => !h.hooks?.some((hh: any) => isOurCommand(hh.command)),
   );
   settings.hooks.UserPromptSubmit.push({
     hooks: [{ type: "command", command: nameHook }],
@@ -316,7 +317,7 @@ if (useTmuxPopup) {
   info("tmux detected (>= 3.2) -- using popup overlay mode");
   installPopupHooks(settings);
   // Disable status line to avoid duplicate buddy rendering
-  if (settings.statusLine?.command?.includes("buddy")) {
+  if (isOurCommand(settings.statusLine?.command)) {
     delete settings.statusLine;
     ok("Status line disabled (popup replaces it)");
   }

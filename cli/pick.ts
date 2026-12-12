@@ -377,8 +377,9 @@ function onKey(key: string, s: State): boolean {
         return true;
       } else if (key === "\u007f" || key === "\b") {
         s.nameInput = s.nameInput.slice(0, -1);
-      } else if (key.length === 1 && key >= " " && s.nameInput.length < 14) {
-        s.nameInput += key;
+      } else if (key && !/[\x00-\x1f\x7f]/.test(key)) {
+        // Fast typing and pastes arrive as one multi-char chunk.
+        s.nameInput = (s.nameInput + key).slice(0, 14);
       }
       break;
     }

@@ -66,7 +66,7 @@ bun install
 bun run install-buddy    # registers MCP server, hooks, and status line
 ```
 
-Restart Claude Code. Your KodamaAlpha egg appears in the status line — start coding and it hatches at Level 5.
+The installer hatches your first companion right away. Restart Claude Code and it appears in the status line (inside tmux 3.2+ it shows as a popup overlay instead). Commits, passing tests and builds then earn it XP. To remove everything later: `bun run uninstall` (your companion data in `~/.claude-buddy/` is kept).
 
 ## How It Works
 
@@ -122,6 +122,8 @@ Unlocks happen at levels **3, 5, 7, and 10** within each decade — 4 rewards pe
 | 51-100 | Extended content, Buddy Fusion, Custom Species, **Ascension** |
 
 ### Evolution (7 Stages)
+
+Stages are tracked as pet milestones (`/buddy milestones`). Stage-specific art is not drawn yet: every stage currently renders the species art.
 
 | Stage | Levels | Form |
 |-------|--------|------|

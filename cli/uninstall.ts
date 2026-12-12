@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "fs";
 import { join } from "path";
 import { homedir } from "os";
+import { isOurCommand, stripOurHooks } from "./owned.ts";
 
 const GREEN = "\x1b[32m";
 const YELLOW = "\x1b[33m";
@@ -66,26 +67,23 @@ try {
   const settings = JSON.parse(readFileSync(SETTINGS_FILE, "utf8"));
   let changed = false;
 
-  if (settings.statusLine?.command?.includes("buddy")) {
+  if (isOurCommand(settings.statusLine?.command)) {
     delete settings.statusLine;
     ok("Status line removed");
     changed = true;
   }
 
-  for (const hookType of ["PostToolUse", "Stop", "SessionStart", "SessionEnd"] as const) {
-    if (settings.hooks?.[hookType]) {
-      const before = settings.hooks[hookType].length;
-      settings.hooks[hookType] = settings.hooks[hookType].filter(
-        (h: any) => !h.hooks?.some((hh: any) => hh.command?.includes("claude-buddy")),
-      );
-      if (settings.hooks[hookType].length < before) {
-        ok(`${hookType} hooks removed`);
-        changed = true;
-      }
-      if (settings.hooks[hookType].length === 0) delete settings.hooks[hookType];
-    }
+  for (const hookType of stripOurHooks(settings)) {
+    ok(`${hookType} hooks removed`);
+    changed = true;
   }
-  if (settings.hooks && Object.keys(settings.hooks).length === 0) delete settings.hooks;
+
+  const allow: string[] | undefined = settings.permissions?.allow;
+  if (allow?.includes("mcp__claude_buddy__*")) {
+    settings.permissions.allow = allow.filter((p) => p !== "mcp__claude_buddy__*");
+    ok("Permission removed");
+    changed = true;
+  }
 
   if (changed) {
     writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2) + "\n");
