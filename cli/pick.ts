@@ -377,9 +377,11 @@ function onKey(key: string, s: State): boolean {
         return true;
       } else if (key === "\u007f" || key === "\b") {
         s.nameInput = s.nameInput.slice(0, -1);
-      } else if (!key.startsWith("\x1b")) {
-        // Fast typing and pastes arrive as one chunk; keep its printable part.
-        s.nameInput = (s.nameInput + key.replace(/[\x00-\x1f\x7f]/g, "")).slice(0, 14);
+      } else {
+        // Fast typing and pastes arrive as one chunk: drop escape sequences
+        // (arrows, bracketed-paste markers), then control bytes; keep the rest.
+        const text = key.replace(/\x1b\[[0-9;]*[~A-Za-z]|\x1bO.|\x1b./g, "").replace(/[\x00-\x1f\x7f]/g, "");
+        s.nameInput = (s.nameInput + text).slice(0, 14);
       }
       break;
     }

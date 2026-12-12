@@ -214,9 +214,10 @@ if [ -n "$REASON" ]; then
 fi
 
 # Detect commit (not caught by the reaction system)
-# git prints "[branch abc1234] msg" then "N file(s) changed"; require both so
-# other bracketed log lines ("[INFO deadbeef] ...") do not count.
-if [ -z "$REASON" ] && { { echo "$RESULT" | grep -qE '^\[[^]]* [0-9a-f]{7,}\] ' && echo "$RESULT" | grep -qE '[0-9]+ files? changed'; } || echo "$RESULT" | grep -qE '^Committed'; }; then
+# git prints "[branch abc1234] msg"; count it only when the command ran
+# git commit, so other bracketed log lines ("[INFO deadbeef] ...") do not.
+CMD=$(echo "$INPUT" | jq -r '.tool_input.command // ""' 2>/dev/null)
+if [ -z "$REASON" ] && { { echo "$CMD" | grep -qE '\bgit\b.*\bcommit\b' && echo "$RESULT" | grep -qE '^\[[^]]* [0-9a-f]{7,}\] '; } || echo "$RESULT" | grep -qE '^Committed'; }; then
     XP_REASON="commit"
 fi
 
