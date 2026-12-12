@@ -246,10 +246,51 @@ function dpad(s: string, targetW: number): string {
 
 // ─── Render functions ───────────────────────────────────────────────────────
 
-export function getArtFrame(species: Species, eye: Eye, frame: number = 0): string[] {
-  const frames = SPECIES_ART[species];
-  const f = frames[frame % frames.length];
-  return f.map((line) => line.replace(/\{E\}/g, eye));
+// ─── Evolution stages ───────────────────────────────────────────────────────
+// One generic design per stage wraps any species art, so all 25 species
+// evolve without 175 hand-drawn sprites. Mirrored in statusline/stage-art.sh.
+//   1 Egg        species egg           5 Elder   sparkles + glowing base
+//   2 Hatchling  species art           6 Mythic  box-drawing frame
+//   3 Juvenile   ground line           7 Cosmic  double frame, stars that move per frame
+//   4 Adult      side marks + base
+
+const COSMIC = [
+  { top: ["╔✦", "✧╗"], bot: ["╚✧", "✦╝"], left: "║⋆║·", right: "·║⋆║" },
+  { top: ["╔✧", "⋆╗"], bot: ["╚⋆", "✧╝"], left: "·║✦║", right: "║✦║·" },
+  { top: ["╔⋆", "✦╗"], bot: ["╚✦", "⋆╝"], left: "║·║✧", right: "✧║·║" },
+];
+
+/** Wrap art lines (no hat, no blank lines) in the stage's decoration. Returns the left pad added. */
+export function decorateStage(art: string[], stage: number, frame: number = 0): { lines: string[]; pad: number } {
+  const W = Math.max(0, ...art.map(displayWidth));
+  const body = art.map((l) => dpad(l, W));
+  const side = (i: number, l: string, r: string) => `${l} ${body[i]} ${r}`;
+  switch (stage) {
+    case 3:
+      return { lines: [...art, "·" + "─".repeat(Math.max(0, W - 2)) + "·"], pad: 0 };
+    case 4:
+      return { lines: [...body.map((_, i) => i === 1 ? side(i, "‹", "›") : i === 2 ? side(i, "·", "·") : side(i, " ", " ")), "·─" + "═".repeat(W) + "─·"], pad: 2 };
+    case 5:
+      return { lines: ["✧ " + " ".repeat(W) + " ✧", ...body.map((_, i) => i === 1 ? side(i, "✦", "✦") : i === 2 ? side(i, "·", "·") : side(i, " ", " ")), "✧─" + "═".repeat(W) + "─✧"], pad: 2 };
+    case 6:
+      return { lines: ["╭✦" + "─".repeat(W) + "✦╮", ...body.map((_, i) => side(i, "│", "│")), "╰✦" + "─".repeat(W) + "✦╯"], pad: 2 };
+    case 7: {
+      const c = COSMIC[frame % 3];
+      return { lines: [c.top[0] + "═".repeat(W) + c.top[1], ...body.map((_, i) => side(i, c.left[i] ?? "║", c.right[i] ?? "║")), c.bot[0] + "═".repeat(W) + c.bot[1]], pad: 2 };
+    }
+    default:
+      return { lines: art, pad: 0 };
+  }
+}
+
+/** Species (or egg) art for an evolution stage, hat on top, common indent removed. */
+export function getStageArt(bones: BuddyBones, stage: number, frame: number = 0): string[] {
+  const frames = stage <= 1 ? EGG_ART[bones.species] : SPECIES_ART[bones.species];
+  const art = frames[frame % frames.length].map((l) => l.replace(/\{E\}/g, bones.eye).trimEnd()).filter((l) => l.trim());
+  const hat = HAT_ART[bones.hat].trimEnd();
+  const lead = Math.min(...[...art, hat].filter((l) => l.trim()).map((l) => l.length - l.trimStart().length));
+  const { lines, pad } = decorateStage(art.map((l) => l.slice(lead)), stage, frame);
+  return hat ? [" ".repeat(pad) + hat.slice(lead), ...lines] : lines;
 }
 
 export function renderCompanionCard(
@@ -259,17 +300,12 @@ export function renderCompanionCard(
   reaction?: string,
   frame: number = 0,
   width: number = 40,
+  stage: number = 2,
 ): string {
   const color = RARITY_COLOR[bones.rarity];
   const stars = RARITY_STARS[bones.rarity];
   const shiny = bones.shiny ? `${getShinyColor(bones.shinyColor)}\u2728 ${NC}` : "";
-  const art = getArtFrame(bones.species, bones.eye, frame);
-
-  // Hat: replace first empty art line
-  const hatLine = HAT_ART[bones.hat];
-  if (hatLine && !art[0].trim()) {
-    art[0] = hatLine;
-  }
+  const art = getStageArt(bones, stage, frame);
 
   // Build the card
   const W = Math.max(24, width);
@@ -374,21 +410,13 @@ export function renderCompanionCardMarkdown(
   personality: string,
   reaction?: string,
   frame: number = 0,
+  stage: number = 2,
 ): string {
   const dot = RARITY_DOT[bones.rarity];
   const stars = RARITY_STARS[bones.rarity];
   const shinyEmoji = bones.shinyColor === "red" ? "\uD83D\uDD34" : bones.shinyColor === "yellow" ? "\uD83D\uDFE1" : "\u2728";
   const shiny = bones.shiny ? ` ${shinyEmoji}` : "";
-  const art = getArtFrame(bones.species, bones.eye, frame);
-
-  // Hat: replace first empty art line
-  const hatLine = HAT_ART[bones.hat];
-  if (hatLine && !art[0].trim()) {
-    art[0] = hatLine;
-  }
-
-  // Strip empty lines from art for cleaner rendering
-  const artLines = art.filter((l) => l.trim().length > 0);
+  const artLines = getStageArt(bones, stage, frame);
 
   const STAT_NAMES: StatName[] = ["DEBUGGING", "PATIENCE", "CHAOS", "WISDOM", "SNARK"];
   const statRows = STAT_NAMES.map((stat) => {

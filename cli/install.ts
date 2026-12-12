@@ -13,7 +13,7 @@ import { homedir } from "os";
 import { generateBones, renderBuddy, renderFace, RARITY_STARS, createCompanion } from "../server/engine.ts";
 import { loadCompanion, saveCompanion, resolveUserId, writeStatusState } from "../server/state.ts";
 import { generateFallbackName } from "../server/reactions.ts";
-import { isOurCommand } from "./owned.ts";
+import { isOurCommand, stripOurHooks } from "./owned.ts";
 
 const CYAN = "\x1b[36m";
 const GREEN = "\x1b[32m";
@@ -308,6 +308,8 @@ console.log("");
 info("Installing claude-buddy...\n");
 
 const settings = loadSettings();
+// Start from a clean slate so switching display mode (popup <-> status line) leaves no stale hooks.
+stripOurHooks(settings);
 
 installMcp();
 installSkill();

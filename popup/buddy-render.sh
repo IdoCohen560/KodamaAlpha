@@ -91,6 +91,8 @@ reaction_fresh() {
 
 # ─── Species art ─────────────────────────────────────────────────────────────
 
+. "$(dirname "${BASH_SOURCE[0]}")/../statusline/stage-art.sh"
+
 get_art() {
   local species="$1" frame="$2" E="$3"
   case "$species" in
@@ -288,10 +290,6 @@ render() {
   L1="" L2="" L3="" L4=""
   get_art "$species" "$frame" "$eye"
 
-  if [ "$blink" -eq 1 ]; then
-    L1="${L1//$eye/-}"; L2="${L2//$eye/-}"
-    L3="${L3//$eye/-}"; L4="${L4//$eye/-}"
-  fi
 
   # Build all output lines into an array, then write in one shot
   local -a OUT=()
@@ -317,10 +315,18 @@ render() {
     beanie)    hat_line="(___)" ;;
     tinyduck)  hat_line=",>" ;;
   esac
+  local stage
+  stage=$(jq -r '.evolution // 2' "$STATE" 2>/dev/null)
+  # Blink before decorating: eyes like "·" and "✦" also appear in stage ornaments.
+  local art_eye="$eye"
+  if [ "$blink" -eq 1 ]; then
+    L1="${L1//$eye/-}"; L2="${L2//$eye/-}"; L3="${L3//$eye/-}"; L4="${L4//$eye/-}"; art_eye="-"
+  fi
+  # The popup centers each row on its own, so the hat is not passed through stage_art.
+  STAGE_LINES=("$L1" "$L2" "$L3" "$L4"); STAGE_HAT=""
+  stage_art "$stage" "$(( $(date +%s) % 3 ))" "$art_eye"
   [ -n "$hat_line" ] && ART_LINES+=("$hat_line")
-  for line in "$L1" "$L2" "$L3" "$L4"; do
-    [ -n "$line" ] && ART_LINES+=("$line")
-  done
+  ART_LINES+=("${STAGE_LINES[@]}")
 
   # Find widest art line for block centering
   local art_max_w=0
@@ -532,6 +538,13 @@ while true; do
     SHOWING_REACTION=$HAS_REACTION
     request_resize
   fi
+
+  # A new evolution stage changes the art's height and width (popup-manager sizes it).
+  CUR_STAGE=$(jq -r '.evolution // 2' "$STATE" 2>/dev/null || echo 2)
+  if [ -n "${SHOWN_STAGE:-}" ] && [ "$CUR_STAGE" != "$SHOWN_STAGE" ]; then
+    request_resize
+  fi
+  SHOWN_STAGE=$CUR_STAGE
 
   FRAME_IDX=${SEQ[$((TICK % SEQ_LEN))]}
   render "$FRAME_IDX"

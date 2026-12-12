@@ -126,6 +126,18 @@ compute_dimensions() {
     fi
   fi
 
+  # Evolution stages add a ground line (Juvenile/Adult) or a frame (Elder+),
+  # and from Adult on 2 side columns each way (see statusline/stage-art.sh).
+  local _stage=2
+  [ -f "$STATE_FILE" ] && _stage=$(jq -r '.evolution // 2' "$STATE_FILE" 2>/dev/null || echo 2)
+  case "$_stage" in
+    3|4) h=$(( h + 1 )); art_rows=$(( art_rows + 1 )) ;;
+    5|6|7) h=$(( h + 2 )); art_rows=$(( art_rows + 2 )) ;;
+  esac
+  if [ "$_stage" -ge 4 ] 2>/dev/null && [ "$w" -lt $(( 16 + BORDER_EXTRA )) ]; then
+    w=$(( 16 + BORDER_EXTRA )); ART_W=16
+  fi
+
   local fresh=0
   if [ -f "$STATE_FILE" ]; then
     local reaction

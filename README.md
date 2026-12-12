@@ -123,17 +123,27 @@ Unlocks happen at levels **3, 5, 7, and 10** within each decade — 4 rewards pe
 
 ### Evolution (7 Stages)
 
-Stages are tracked as pet milestones (`/buddy milestones`). Stage-specific art is not drawn yet: every stage currently renders the species art.
+Your pet's stage follows its level and shows in the status line, the tmux popup, `/buddy` cards and `buddy pick`. Each stage wraps the species art in its own decoration, so all 25 species evolve the same way (milestones: `/buddy milestones`).
 
 | Stage | Levels | Form |
 |-------|--------|------|
-| Egg | 1-4 | Minimal, 2 lines |
-| Hatchling | 5-14 | Cute, 3-4 lines |
-| Juvenile | 15-24 | Has limbs, equips accessories |
-| Adult | 25-39 | Full body, 6-7 lines |
-| Elder | 40-49 | Glowing elements |
-| Mythic | 50-79 | Box-drawing frame |
-| Cosmic | 80+ | Animated Unicode |
+| Egg | 1-4 | A species-tinted egg (the status line and popup draw one generic egg) |
+| Hatchling | 5-14 | The species art |
+| Juvenile | 15-24 | Adds a ground line |
+| Adult | 25-39 | Side marks by the face and a raised base |
+| Elder | 40-49 | Sparkles above and a glowing base |
+| Mythic | 50-79 | A box-drawing frame |
+| Cosmic | 80+ | A double frame whose stars move as it animates |
+
+```
+Hatchling   Adult          Mythic         Cosmic
+                           ╭✦────────✦╮   ╔✦════════✧╗
+               /\_/\       │  /\_/\   │   ║  /\_/\   ·
+ /\_/\      ‹ ( °   °) ›   │ ( °   °) │   ⋆ ( °   °) ║
+( °   °)    · (  ω  )  ·   │ (  ω  )  │   ║ (  ω  )  ⋆
+(  ω  )       (")_(")      │ (")_(")  │   · (")_(")  ║
+(")_(")     ·─════════─·   ╰✦────────✦╯   ╚✧════════✦╝
+```
 
 ### Prestige (Level 50) & Ascension (Level 100)
 

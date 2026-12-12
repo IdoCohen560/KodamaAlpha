@@ -189,14 +189,6 @@ case "$SPECIES" in
     L1="(${E}${E})"; L2="(  )"; L3=""; L4="" ;;
 esac
 
-# ─── Blink: replace eyes with "-" ────────────────────────────────────────────
-if [ "$BLINK" -eq 1 ]; then
-    L1="${L1//${E}/-}"
-    L2="${L2//${E}/-}"
-    L3="${L3//${E}/-}"
-    L4="${L4//${E}/-}"
-fi
-
 # ─── Hat ──────────────────────────────────────────────────────────────────────
 HAT_LINE=""
 case "$HAT" in
@@ -233,13 +225,27 @@ if [ -n "$REACTION" ] && [ "$REACTION" != "null" ] && [ "$REACTION" != "" ]; the
     [ "$FRESH" -eq 1 ] && BUBBLE="\"${REACTION}\""
 fi
 
-# ─── Build art lines ─────────────────────────────────────────────────────────
-ART_LINES=("$L1" "$L2" "$L3")
-[ -n "$L4" ] && ART_LINES+=("$L4")
+# ─── Evolution stage + blink ─────────────────────────────────────────────────
+. "$(dirname "${BASH_SOURCE[0]}")/stage-art.sh"
+STAGE=$(jq -r '.evolution // 2' "$STATE" 2>/dev/null)
+# Blink before decorating: eyes like "·" and "✦" also appear in stage ornaments.
+EYE="$E"
+if [ "$BLINK" -eq 1 ]; then
+    L1="${L1//${E}/-}"; L2="${L2//${E}/-}"; L3="${L3//${E}/-}"; L4="${L4//${E}/-}"; EYE="-"
+fi
+STAGE_LINES=("$L1" "$L2" "$L3" "$L4"); STAGE_HAT="$HAT_LINE"
+stage_art "$STAGE" "$(( NOW % 3 ))" "$EYE"
+HAT_LINE="$STAGE_HAT"
+ART_LINES=()
+ART_W=0
+for line in "${STAGE_LINES[@]}"; do
+    ART_LINES+=("$line")
+    _stage_width "$line"; [ "$STAGE_W" -gt "$ART_W" ] && ART_W=$STAGE_W
+done
 
-# Center the name
+# Center the name under the art
 NAME_LEN=${#NAME}
-ART_CENTER=4
+ART_CENTER=$(( ART_W / 2 ))
 NAME_PAD=$(( ART_CENTER - NAME_LEN / 2 ))
 [ "$NAME_PAD" -lt 0 ] && NAME_PAD=0
 NAME_LINE="$(printf '%*s%s' "$NAME_PAD" '' "$NAME")"

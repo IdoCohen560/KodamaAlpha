@@ -252,7 +252,8 @@ function previewPane(s: State): string[] {
   // Calculate available width for the right pane (total cols - left pane - separator)
   const cols = Math.max(80, process.stdout.columns || 80);
   const rightW = cols - LEFT_W - 3;
-  return renderCompanionCard(c.bones, c.name, c.personality, undefined, 0, rightW).split("\n");
+  // Search results show the species; saved pets show their evolution stage.
+  return renderCompanionCard(c.bones, c.name, c.personality, undefined, 0, rightW, s.mode === "saved" ? c.evolution : 2).split("\n");
 }
 
 // ─── Screen render ────────────────────────────────────────────────────────────

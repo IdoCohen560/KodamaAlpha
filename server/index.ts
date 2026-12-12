@@ -133,6 +133,8 @@ server.tool(
       companion.name,
       companion.personality,
       reactionText,
+      0,
+      companion.evolution,
     );
 
     writeStatusState(companion, reaction?.reaction);
@@ -175,6 +177,9 @@ server.tool(
       companion.bones,
       companion.name,
       "",  // no personality in stats view
+      undefined,
+      0,
+      companion.evolution,
     );
 
     return { content: [{ type: "text", text: card }] };
@@ -402,6 +407,8 @@ server.tool(
       companion.name,
       companion.personality,
       `*${companion.name} arrives*`,
+      0,
+      companion.evolution,
     );
     return { content: [{ type: "text", text: card }] };
   },
