@@ -96,7 +96,7 @@ Hooks → events.ndjson → Progression Engine → status.json → Status Line
 
 ## Ruflo Compatible
 
-KodamaAlpha works alongside [RuFlo](https://github.com/ruvnet/claude-flow), the multi-agent swarm orchestration framework for Claude Code. The composite status line renders both the RuFlo TUI dashboard and your Kodama together, with independent toggle support (`STATUSLINE_MODE=ruflo|buddy|both`).
+KodamaAlpha works alongside [RuFlo](https://github.com/ruvnet/claude-flow), the multi-agent swarm orchestration framework for Claude Code. The composite status line renders both the RuFlo TUI dashboard and your Kodama together, with RuFlo picked up automatically when `~/.claude/statusline.sh` exists. (`STATUSLINE_MODE=ruflo|buddy|both` only applies to `statusline/ruflo-composite.sh` if you point your status line at it.)
 
 <div align="center">
 <img src="docs/ruflo-compatible.png" alt="RuFlo + KodamaAlpha composite statusline" width="720" />
@@ -145,19 +145,20 @@ Stages are tracked as pet milestones (`/buddy milestones`). Stage-specific art i
 
 duck, goose, blob, cat, dragon, octopus, owl, penguin, turtle, snail, ghost, axolotl, capybara, cactus, robot, rabbit, mushroom, chonk, **fox**, **bat**, **panda**, **phoenix**, **wolf**, **slime**, **crystal**
 
-Each species has unique reactions, 5 rarities (common → legendary), 7 evolution stages, and a 1% shiny chance in 3 colors — cyan, red, and yellow. Shiny Kodama earn 1 extra XP per event.
+Each species has unique reactions (the status line draws ASCII art for the original 18; fox, bat, panda, phoenix, wolf, slime and crystal show a generic face there), 5 rarities (common → legendary), 7 evolution stages, and a 1% shiny chance in 3 colors — cyan, red, and yellow. Shiny Kodama earn 1 extra XP per event.
 
-## Cosmetics (43 items)
+## Cosmetics
 
-**Nothing is purchased.** Each companion rolls a starting hat and eye at hatch; everything else is earned from achievements or level-ups.
+**Nothing is purchased.** Each companion rolls a starting hat and eye at hatch:
 
-- **14 Hats**: crown, tophat, wizard, viking, samurai, pirate, astronaut, glitch, detective, chef, halo...
-- **12 Eyes**: six rolled at hatch, plus diamond, target, star, infinity and more earned
-- **8 Accessories**: wrench, shield, sword, wand, compass, book, flag, lantern
-- **5 Auras**: flame, frost, electric, shadow, rainbow
-- **4 Aquarium Themes**: space, forest, dungeon, void
+- **7 Hats** (plus none for commons): crown, tophat, propeller, halo, wizard, beanie, tinyduck
+- **6 Eyes**: `·` `✦` `×` `◉` `@` `°`
+
+Accessories, auras and aquarium themes appear as level-up milestones but are not drawn yet.
 
 ## Achievements (75)
+
+54 can be earned today; 21 are defined but not tracked yet (for example Zen Master, Polyglot, Weekend Warrior), so they cannot unlock.
 
 | Tier | Count | Examples |
 |------|-------|---------|
@@ -184,7 +185,7 @@ Each species has unique reactions, 5 rarities (common → legendary), 7 evolutio
 
 ## Development
 
-KodamaAlpha is written in TypeScript and runs on [Bun](https://bun.sh). Its only runtime dependency is the [Model Context Protocol SDK](https://modelcontextprotocol.io).
+KodamaAlpha is written in TypeScript and runs on [Bun](https://bun.sh). Its runtime dependencies are the [Model Context Protocol SDK](https://modelcontextprotocol.io) and zod.
 
 ```bash
 bun test          # run the test suite
@@ -198,7 +199,7 @@ Useful CLI entry points (see `package.json` `scripts`): `install-buddy`, `uninst
 
 - [Claude Code](https://claude.ai/code) v2.1.80+
 - [Bun](https://bun.sh) runtime
-- `jq` (auto-installed if missing)
+- `jq` (the installer tries `brew`/`sudo apt-get` if it is missing; install it yourself if that needs a password)
 - Linux or macOS
 
 ## Credits

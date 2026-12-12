@@ -214,10 +214,10 @@ if [ -n "$REASON" ]; then
 fi
 
 # Detect commit (not caught by the reaction system)
-if [ -z "$REASON" ] && echo "$RESULT" | grep -qiE '^\[[^]]* [0-9a-f]{7,}\] |create mode|^Committed|^On branch.*nothing to commit'; then
-    if echo "$RESULT" | grep -qiE '^\[[^]]* [0-9a-f]{7,}\] |create mode|^Committed'; then
-        XP_REASON="commit"
-    fi
+# git prints "[branch abc1234] msg" then "N file(s) changed"; require both so
+# other bracketed log lines ("[INFO deadbeef] ...") do not count.
+if [ -z "$REASON" ] && { { echo "$RESULT" | grep -qE '^\[[^]]* [0-9a-f]{7,}\] ' && echo "$RESULT" | grep -qE '[0-9]+ files? changed'; } || echo "$RESULT" | grep -qE '^Committed'; }; then
+    XP_REASON="commit"
 fi
 
 # Detect build success
